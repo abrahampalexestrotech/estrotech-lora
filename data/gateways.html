@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!-- gateways.html — Gateways Status Page
+     Shows: Local GW1, GW2 node status cards + Main Gateway API endpoints
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Estrotech — Gateways</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#010308;--s1:#03060F;--s2:#060A18;--s3:#0A1020;--bd:rgba(60,90,200,0.10);--bd2:rgba(60,90,200,0.18);--teal:#00C48C;--blue:#4F7FFF;--red:#EF4444;--text:#C8DAFF;--t2:#4A6090;--t3:#1E2E50;--sw:200px}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow:hidden;font-size:13px}
+.app{display:flex;height:100vh}
+.sidebar{width:var(--sw);min-width:var(--sw);background:var(--s1);border-right:1px solid var(--bd);display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;padding:18px;border-bottom:1px solid var(--bd)}
+.logo-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#00C48C,#0077CC);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,196,140,0.2)}
+.logo-mark svg{width:18px;height:18px;stroke:#010308;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#fff}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--teal);letter-spacing:2px;display:block;margin-top:1px}
+.nav-lbl{padding:16px 16px 5px;font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--t3);letter-spacing:2px;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:9px;padding:9px 14px 9px 16px;color:var(--t2);font-size:12px;font-weight:500;text-decoration:none;border-left:3px solid transparent;transition:all 0.12s}
+.nav a svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:0.6}
+.nav a:hover{color:var(--text);background:var(--s2)}
+.nav a.active{color:var(--teal);background:rgba(0,196,140,0.08);border-left-color:var(--teal)}
+.nav a.active svg{opacity:1;stroke:var(--teal)}
+.badge{margin-left:auto;background:var(--teal);color:#010308;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;font-family:'JetBrains Mono',monospace}
+.ws-card{margin:auto 12px 12px;background:linear-gradient(135deg,#020814,#040C1E);border:1px solid rgba(60,90,200,0.2);border-radius:10px;padding:12px}
+.ws-title{font-size:10px;font-weight:700;color:#fff;margin-bottom:2px}
+.ws-sub{font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(0,196,140,0.6);margin-bottom:8px}
+.ws-row{display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px var(--teal);animation:blink 2s infinite}
+.dot.off{background:var(--red);box-shadow:0 0 6px var(--red);animation:none}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.ws-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--teal)}
+.ws-lbl.off{color:var(--red)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:54px;background:var(--s1);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 20px;justify-content:flex-end}
+.user{display:flex;align-items:center;gap:9px}
+.avatar{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--teal),#0EA5E9);display:grid;place-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:11px;color:#010308}
+.user-name{font-size:12px;font-weight:600;color:var(--text)}
+.content{flex:1;overflow-y:auto;padding:18px}
+.content::-webkit-scrollbar{width:3px}
+.content::-webkit-scrollbar-thumb{background:var(--s3);border-radius:4px}
+.ph-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text);letter-spacing:-0.5px}
+.ph-sub{font-size:11px;color:var(--t2);margin-top:2px;margin-bottom:16px}
+
+/* Two-column GW cards */
+.gw-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.gw-card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.gw-head{background:var(--s2);padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.gw-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text)}
+.gw-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--teal);margin-top:2px}
+.gw-body{padding:10px}
+.gw-node{display:flex;align-items:center;justify-content:space-between;
+  background:var(--s2);border-radius:8px;padding:8px 12px;margin-bottom:6px}
+.gw-node:last-child{margin:0}
+.gw-node-l{display:flex;align-items:center;gap:8px}
+.gdot{width:7px;height:7px;border-radius:50%}
+.gdot.on{background:var(--teal)}
+.gdot.off{background:var(--red)}
+.gw-node-name{font-size:12px;font-weight:600;color:var(--text)}
+.gw-node-type{font-size:10px;color:var(--t2);margin-left:4px}
+.gw-val{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--teal)}
+.gw-val.off{color:var(--red)}
+.cnt-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;font-family:'JetBrains Mono',monospace}
+.cnt-badge.on{background:rgba(0,196,140,0.1);color:var(--teal)}
+.cnt-badge.off{background:rgba(239,68,68,0.1);color:var(--red)}
+
+/* Main Gateway endpoints card */
+.mgw-card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.mgw-head{background:var(--s2);padding:12px 16px;border-bottom:1px solid var(--bd)}
+.mgw-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text)}
+.mgw-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--teal);margin-top:2px}
+.ep-row{display:grid;grid-template-columns:repeat(4,1fr)}
+.ep{padding:14px 16px;border-right:1px solid var(--bd)}
+.ep:last-child{border:none}
+.ep-key{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.ep-val{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+    <div><div class="logo-text">Estrotech</div><span class="logo-sub">LORA NETWORK</span></div>
+  </div>
+  <div class="nav-lbl">Menu</div>
+  <div class="nav">
+    <a href="index.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
+    <a href="nodes.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M6 12a6 6 0 1012 0"/><path d="M3 12a9 9 0 1018 0"/></svg>Nodes<span class="badge">6</span></a>
+    <a href="gateways.html" class="active"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Gateways</a>
+    <a href="ble.html"><svg viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>BLE Config</a>
+  </div>
+  <div class="ws-card">
+    <div class="ws-title">WebSocket</div>
+    <div class="ws-sub">192.168.4.1/ws</div>
+    <div class="ws-row"><div class="dot" id="wsDot"></div><div class="ws-lbl" id="wsLbl">Connecting…</div></div>
+  </div>
+</nav>
+<div class="main">
+  <div class="topbar"><div class="user"><div class="avatar">ES</div><div class="user-name">Estrotech</div></div></div>
+  <div class="content">
+    <div class="ph-title">Gateways</div>
+    <div class="ph-sub">Local and Main Gateway status</div>
+
+    <!-- GW1 and GW2 cards — updated by onDataUpdate() -->
+    <div class="gw-grid" id="gwGrid"></div>
+
+    <!-- Main Gateway — static info, no live data needed -->
+    <div class="mgw-card">
+      <div class="mgw-head">
+        <div class="mgw-title">Main Gateway &nbsp;(LORA_MGW)</div>
+        <div class="mgw-sub">ESP32 · WiFi AP · No BLE code</div>
+      </div>
+      <div class="ep-row">
+        <div class="ep"><div class="ep-key">WiFi AP</div><div class="ep-val">192.168.4.1</div></div>
+        <div class="ep"><div class="ep-key">WebSocket</div><div class="ep-val">ws://192.168.4.1/ws</div></div>
+        <div class="ep"><div class="ep-key">REST</div><div class="ep-val">GET /api/nodes</div></div>
+        <div class="ep"><div class="ep-key">Export</div><div class="ep-val">GET /api/export</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<script src="shared.js"></script>
+<script>
+/* Gateway config — which nodes belong to which GW */
+const GWS = [
+  { id:1, label:'Local Gateway 1', ble:'LORA_GW_01', nodes:[1,2,3], tx:'T = 25.07 s' },
+  { id:2, label:'Local Gateway 2', ble:'LORA_GW_02', nodes:[4,5,6], tx:'T = 26.07 s' },
+];
+
+/* Renders both GW cards. Called by shared.js on every WS push. */
+function onDataUpdate() {
+  document.getElementById('gwGrid').innerHTML = GWS.map(gw => {
+    const online = gw.nodes.filter(id => nodeState[id].Online).length;
+    const cls = online > 0 ? 'on' : 'off';
+    return `<div class="gw-card">
+      <div class="gw-head">
+        <div>
+          <div class="gw-title">${gw.label} <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t2)">${gw.ble}</span></div>
+          <div class="gw-sub">${gw.tx} · ${online}/3 online</div>
+        </div>
+        <span class="cnt-badge ${cls}">${online}/3</span>
+      </div>
+      <div class="gw-body">
+        ${gw.nodes.map(id => {
+          const n = nodeState[id];
+          const c = n.Online ? 'on' : 'off';
+          return `<div class="gw-node">
+            <div class="gw-node-l">
+              <div class="gdot ${c}"></div>
+              <span class="gw-node-name">Node ${id}</span>
+              <span class="gw-node-type">· ${sType(id)}</span>
+            </div>
+            <span class="gw-val ${c}">${fmtV(n, id)}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>

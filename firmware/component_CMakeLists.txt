@@ -1,0 +1,17 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "node_store.c"
+        "lora_handler.c"
+        "websocket_handler.c"
+        "http_handler.c"
+    INCLUDE_DIRS "."
+    REQUIRES
+        nvs_flash
+        esp_wifi
+        esp_http_server
+        spiffs
+        driver
+        esp_timer
+        freertos
+)
